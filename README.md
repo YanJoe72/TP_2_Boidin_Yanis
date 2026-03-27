@@ -1,70 +1,85 @@
-# TP 2 - API REST Users
+# TP 3 - Base de donnees et ORM
 
-API REST réalisée avec Express pour gérer une liste d'utilisateurs en mémoire.
+API Express connectee a MongoDB avec Mongoose pour gerer des utilisateurs de maniere persistante.
+
 
 ## Objectifs
 
-- Comprendre les méthodes HTTP `GET`, `POST`, `PUT`, `DELETE`
-- Maîtriser les principes REST et CRUD
-- Structurer une API Express avec des routes organisées
-- Tester les endpoints avec Postman ou Insomnia
-- Gérer les erreurs et retourner des réponses HTTP appropriées
-
-Durée estimée : `3h`  
-Niveau : `Intermédiaire`  
-Prérequis : `TP Séance 1 terminé (Node.js, Express, React Hello World)`
+- Connecter l'API du TP precedent a MongoDB
+- Utiliser Mongoose comme ORM
+- Conserver les memes routes, codes HTTP et formats de reponse
+- Rendre les donnees persistantes apres redemarrage du serveur
+- Tester les endpoints avec Postman
 
 ## Lancer le projet
+
+Prerequis :
+
+- MongoDB doit etre lance en local
+
+Installation et demarrage :
 
 ```bash
 cd backend
 npm install
+npm run seed
 npm run dev
 ```
 
-Le serveur démarre sur :
+Le serveur demarre sur :
 
 ```text
 http://localhost:3001
+```
+
+## Variables d'environnement
+
+Fichier : `backend/.env`
+
+```env
+MONGO_URI=mongodb://localhost:27017/tp_seance3
+PORT=3001
 ```
 
 ## Structure du projet
 
 ```text
 backend/
+├── config/
+│   └── db.js
 ├── controllers/
 │   └── userController.js
 ├── data/
-│   └── users.js
+│   └── seed.js
 ├── models/
 │   └── userModel.js
 ├── routes/
 │   └── users.js
-├── package.json
+├── .env
 └── server.js
 ```
 
-## Modèle User
+## Modele User
 
 ```json
 {
-  "id": 1,
+  "_id": "6601f2b8c8f3a5b9b6f0a123",
   "name": "Alice Martin",
   "email": "alice@example.com",
   "role": "admin",
-  "createdAt": "2024-01-15"
+  "createdAt": "2024-01-15T00:00:00.000Z"
 }
 ```
 
-## Endpoints à implémenter
+## Endpoints
 
-- `GET /api/users` : lister tous les users
-- `GET /api/users/:id` : obtenir un user par id
-- `POST /api/users` : créer un nouveau user
-- `PUT /api/users/:id` : mettre à jour un user
-- `DELETE /api/users/:id` : supprimer un user
+- `GET /api/users`
+- `GET /api/users/:id`
+- `POST /api/users`
+- `PUT /api/users/:id`
+- `DELETE /api/users/:id`
 
-## Réponse attendue pour `GET /api/users`
+## Reponse attendue pour `GET /api/users`
 
 ```json
 {
@@ -72,11 +87,11 @@ backend/
   "count": 3,
   "data": [
     {
-      "id": 1,
+      "_id": "6601f2b8c8f3a5b9b6f0a123",
       "name": "Alice Martin",
       "email": "alice@example.com",
       "role": "admin",
-      "createdAt": "2024-01-15"
+      "createdAt": "2024-01-15T00:00:00.000Z"
     }
   ]
 }
@@ -92,43 +107,58 @@ backend/
 }
 ```
 
-## Codes HTTP gérés
+## Codes HTTP geres
 
 - `200 OK`
 - `201 Created`
 - `204 No Content`
 - `400 Bad Request`
 - `404 Not Found`
+- `409 Conflict`
 - `500 Internal Server Error`
 
-## Scénario de test Postman
+## Tests Postman
 
-Tests à exécuter dans cet ordre :
+Scenario principal :
 
-1. `GET /api/users` : vérifier que les 3 utilisateurs initiaux sont présents
-2. `POST /api/users` : créer un utilisateur
-3. `GET /api/users/:id` : récupérer l'utilisateur créé
-4. `PUT /api/users/:id` : modifier son rôle
-5. `GET /api/users` : vérifier que la liste contient 4 utilisateurs
-6. `DELETE /api/users/:id` : supprimer l'utilisateur créé
-7. `GET /api/users/:id` : vérifier le retour en `404`
+1. `GET /api/users` : verifier `count: 3` apres le seed
+2. `POST /api/users` : creer un utilisateur et recuperer son `_id`
+3. `GET /api/users/:id` : recuperer cet utilisateur
+4. `PUT /api/users/:id` : modifier un champ
+5. `GET /api/users` : verifier `count: 4`
+6. `DELETE /api/users/:id` : supprimer l'utilisateur
+7. `GET /api/users/:id` : verifier le retour en `404`
 
-## Cas d'erreur à tester
+Cas d'erreur :
 
-- `POST /api/users` sans `name` ni `email` : `400`
-- `GET /api/users/9999` : `404`
-- `PUT /api/users/9999` : `404`
-- `DELETE /api/users/9999` : `404`
+- `POST /api/users` avec email deja existant : `409`
+- `GET /api/users/123` : `400`
+- `GET /api/users/000000000000000000000000` : `404`
+- `PUT /api/users/123` : `400`
+- `DELETE /api/users/123` : `400`
 
-## Architecture MVC
+Test de persistance :
 
-- `models/userModel.js` : données et logique métier
-- `controllers/userController.js` : traitement des requêtes HTTP
-- `routes/users.js` : déclaration des URLs
+1. creer un utilisateur via `POST`
+2. noter son `_id`
+3. redemarrer le serveur
+4. faire `GET /api/users/:id`
+5. verifier que l'utilisateur existe toujours
+
+## Architecture
+
+- `config/db.js` : connexion MongoDB
+- `models/userModel.js` : schema Mongoose
+- `controllers/userController.js` : logique HTTP en `async/await`
+- `routes/users.js` : declaration des routes
+- `data/seed.js` : insertion des donnees initiales
 
 ## Livrables attendus
 
-- API Express fonctionnelle avec les 5 routes CRUD
-- Validation des données et gestion des erreurs (`400`, `404`)
-- Capture d'écran ou export Postman des 7 tests du scénario complet
-- Repo git avec `README` / captures / code
+- API Express connectee a MongoDB avec les 5 routes CRUD
+- Schema Mongoose avec les contraintes demandees
+- Controller async/await avec gestion des erreurs `400`, `404`, `409`, `500`
+- Script `data/seed.js` fonctionnel
+- Fichier `.env` ignore par Git
+- Captures Postman des tests
+- Repo Git avec `README`
