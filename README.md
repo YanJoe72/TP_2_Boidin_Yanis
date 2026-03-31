@@ -1,23 +1,28 @@
-# TP 3 - Base de donnees et ORM
+# TP 3 - Base de donnees, ORM et interface React
 
-API Express connectee a MongoDB avec Mongoose pour gerer des utilisateurs de maniere persistante.
-
+Projet compose d'une API Express connectee a MongoDB avec Mongoose, plus un frontend React/Vite pour gerer les utilisateurs depuis une interface web.
 
 ## Objectifs
 
-- Connecter l'API du TP precedent a MongoDB
-- Utiliser Mongoose comme ORM
-- Conserver les memes routes, codes HTTP et formats de reponse
-- Rendre les donnees persistantes apres redemarrage du serveur
-- Tester les endpoints avec Postman
+- Connecter l'API a MongoDB
+- Utiliser Mongoose pour la persistance des utilisateurs
+- Conserver un CRUD complet avec les bons codes HTTP
+- Ajouter un frontend React pour manipuler les utilisateurs sans Postman
+- Permettre l'ajout, la modification, la suppression et le filtrage des utilisateurs
+
+## Stack
+
+- Backend : Node.js, Express, MongoDB, Mongoose
+- Frontend : React, Vite, Axios
 
 ## Lancer le projet
 
 Prerequis :
 
 - MongoDB doit etre lance en local
+- Node.js et npm doivent etre installes
 
-Installation et demarrage :
+### 1. Lancer le backend
 
 ```bash
 cd backend
@@ -26,10 +31,26 @@ npm run seed
 npm run dev
 ```
 
-Le serveur demarre sur :
+Le serveur backend demarre sur :
 
 ```text
 http://localhost:3001
+```
+
+### 2. Lancer le frontend
+
+Dans un second terminal :
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Le frontend Vite demarre generalement sur :
+
+```text
+http://localhost:5173
 ```
 
 ## Variables d'environnement
@@ -40,6 +61,29 @@ Fichier : `backend/.env`
 MONGO_URI=mongodb://localhost:27017/tp_seance3
 PORT=3001
 ```
+
+## Fonctionnalites
+
+### Backend
+
+- `GET /api/users`
+- `GET /api/users/:id`
+- `POST /api/users`
+- `PUT /api/users/:id`
+- `DELETE /api/users/:id`
+- Validation Mongoose
+- Gestion des erreurs `400`, `404`, `409`, `500`
+- Donnees persistantes dans MongoDB
+
+### Frontend
+
+- Affichage de la liste des utilisateurs
+- Ajout d'un utilisateur
+- Modification d'un utilisateur existant
+- Suppression avec confirmation
+- Filtre par role : `all`, `admin`, `user`
+- Messages de succes et d'erreur
+- Formulaire reutilise pour la creation et la mise a jour
 
 ## Structure du projet
 
@@ -57,6 +101,21 @@ backend/
 │   └── users.js
 ├── .env
 └── server.js
+
+frontend/
+├── src/
+│   ├── components/
+│   │   ├── Navbar.jsx
+│   │   ├── UserCard.jsx
+│   │   ├── UserForm.jsx
+│   │   └── UserList.jsx
+│   ├── services/
+│   │   └── userService.js
+│   ├── App.css
+│   ├── App.jsx
+│   └── main.jsx
+├── index.html
+└── vite.config.js
 ```
 
 ## Modele User
@@ -70,14 +129,6 @@ backend/
   "createdAt": "2024-01-15T00:00:00.000Z"
 }
 ```
-
-## Endpoints
-
-- `GET /api/users`
-- `GET /api/users/:id`
-- `POST /api/users`
-- `PUT /api/users/:id`
-- `DELETE /api/users/:id`
 
 ## Reponse attendue pour `GET /api/users`
 
@@ -137,27 +188,24 @@ Cas d'erreur :
 - `PUT /api/users/123` : `400`
 - `DELETE /api/users/123` : `400`
 
-Test de persistance :
-
-1. creer un utilisateur via `POST`
-2. noter son `_id`
-3. redemarrer le serveur
-4. faire `GET /api/users/:id`
-5. verifier que l'utilisateur existe toujours
-
 ## Architecture
 
-- `config/db.js` : connexion MongoDB
-- `models/userModel.js` : schema Mongoose
-- `controllers/userController.js` : logique HTTP en `async/await`
-- `routes/users.js` : declaration des routes
-- `data/seed.js` : insertion des donnees initiales
+- `backend/config/db.js` : connexion MongoDB
+- `backend/models/userModel.js` : schema Mongoose
+- `backend/controllers/userController.js` : logique HTTP en `async/await`
+- `backend/routes/users.js` : declaration des routes
+- `backend/data/seed.js` : insertion des donnees initiales
+- `frontend/src/App.jsx` : orchestration des etats et des actions CRUD
+- `frontend/src/components/UserForm.jsx` : formulaire d'ajout et de modification
+- `frontend/src/components/UserList.jsx` : affichage de la liste
+- `frontend/src/components/UserCard.jsx` : carte utilisateur
+- `frontend/src/services/userService.js` : appels HTTP vers l'API
 
-## Livrables attendus
+## Livrables
 
 - API Express connectee a MongoDB avec les 5 routes CRUD
 - Schema Mongoose avec les contraintes demandees
-- Controller async/await avec gestion des erreurs `400`, `404`, `409`, `500`
+- Interface React reliee a l'API
 - Script `data/seed.js` fonctionnel
 - Fichier `.env` ignore par Git
 - Captures Postman des tests
